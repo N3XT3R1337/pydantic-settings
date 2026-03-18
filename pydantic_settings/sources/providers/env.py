@@ -310,9 +310,10 @@ class EnvSettingsSource(PydanticBaseEnvSettingsSource):
                         try:
                             decoded = json.loads(value)
                         except (ValueError, json.JSONDecodeError):
-                            raise
-                        if not isinstance(decoded, str):
-                            return TypeAdapter(field.annotation).validate_python(decoded)
+                            pass
+                        else:
+                            if not isinstance(decoded, str):
+                                return TypeAdapter(field.annotation).validate_python(decoded)
                         raise
         except ValidationError:
             # Allow validation error to be raised at time of instantiation

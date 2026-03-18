@@ -3509,6 +3509,28 @@ def test_env_strict_coercion_optional_strict_types(env):
     assert s.my_int == 42
 
 
+def test_env_strict_coercion_invalid_json_value(env):
+    """Test that non-JSON env values for strict types raise ValidationError, not json.JSONDecodeError."""
+    from pydantic import StrictBool, StrictInt
+
+    class StrictSettings(BaseSettings, strict=True):
+        my_bool: StrictBool | None = None
+
+    # 'yes' is not valid JSON and not a valid StrictBool string representation.
+    # This should raise a ValidationError from model validation, not a json.JSONDecodeError.
+    env.set('MY_BOOL', 'yes')
+    with pytest.raises(ValidationError):
+        StrictSettings()
+
+    class StrictIntSettings(BaseSettings, strict=True):
+        my_int: StrictInt | None = None
+
+    # 'abc' is not valid JSON and not a valid StrictInt.
+    env.set('MY_INT', 'abc')
+    with pytest.raises(ValidationError):
+        StrictIntSettings()
+
+
 def test_env_source_when_load_multi_nested_config(env):
     class EmbeddingModel(BaseModel):
         model: str = 'text-embedding-3-small'
